@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>星布谷地｜食材料理＆家具材料＆角色送禮篩選器</title>
+  <style>
+    :root {
+      --bg: #f6f8f5;
+      --card: #ffffff;
+      --primary: #4a8c6f;
+      --primary-light: #e7f3ed;
+      --primary-dark: #356851;
+      --accent: #c07a3e;
+      --accent-light: #fbf1e6;
+      --danger: #d9534f;
+      --danger-bg: #fdf0ef;
+      --text: #2c3531;
+      --muted: #6b7a73;
+      --border: #dfe6e2;
+      --purple: #8a56ac;
+      --gold: #d49b27;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    header {
+      background: linear-gradient(135deg, #4a8c6f 0%, #6ba388 100%);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    header h1 { font-size: 1.4rem; margin-bottom: 4px; }
+    header p { font-size: 0.88rem; opacity: 0.92; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 11px 8px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(74, 140, 111, 0.3);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .filter-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .search-input:focus { outline: none; border-color: var(--primary); }
+    select, .clear-btn {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.9rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .clear-btn {
+      background: #f1f4f2;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .clear-btn:hover { background: #e4eae6; color: var(--text); }
+    .tag-group-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+    .ingredient-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: #fafcfb;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--primary); }
+    .chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--primary-light);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .card-title { font-size: 1.08rem; font-weight: 700; color: var(--text); }
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-pot { background: #e8f2fc; color: #2b6cb0; }
+    .badge-oven { background: #fef0e6; color: #c05621; }
+    .badge-juicer { background: #e6f7f0; color: #2f855a; }
+    .badge-furn { background: var(--accent-light); color: var(--accent); }
+    .badge-female { background: #fce8f3; color: #b83280; }
+    .badge-male { background: #e6f0ff; color: #2b6cb0; }
+    .recipe-ingredients {
+      background: #f8faf9;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      margin: 6px 0 10px;
+      border-left: 3px solid var(--primary);
+    }
+    .furn-materials {
+      background: #fdf9f4;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      margin: 6px 0 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .rarity-purple { color: var(--purple); font-weight: 700; }
+    .rarity-gold { color: var(--gold); font-weight: 700; }
+    .meta-line { font-size: 0.84rem; color: var(--muted); margin-bottom: 6px; }
+    .npc-links {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+    .npc-pill {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 2px 9px;
+      border-radius: 12px;
+      margin: 3px 4px 0 0;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .npc-pill:hover { border-color: var(--primary); }
+    .gift-section { margin-top: 8px; font-size: 0.88rem; }
+    .gift-label { font-weight: 700; display: block; margin-bottom: 3px; }
+    .gift-fav { color: var(--primary-dark); }
+    .gift-like { color: #3b5998; }
+    .gift-hate {
+      margin-top: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 6px 9px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .pill-item {
+      display: inline-block;
+      background: #f1f5f3;
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin: 2px 3px 2px 0;
+      font-size: 0.82rem;
+    }
+    .pill-fav { background: #e3f5ec; color: #246348; font-weight: 600; }
+    @media (max-width: 600px) {
+      .grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌱 星布谷地｜料理食譜 ＆ 家具材料 ＆ 角色送禮篩選器</h1>
+  <p>查食材做料理 ｜ 查素材造家具 ｜ 查角色最愛禮物與避雷清單</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('recipes')">🍳 食材反查料理</button>
+    <button class="tab-btn" onclick="switchTab('furniture')">🪑 家具製造材料</button>
+    <button class="tab-btn" onclick="switchTab('npcs')">🎁 角色送禮＆喜好</button>
+  </div>
+
+  <!-- 分頁 1：料理與食材篩選 -->
+  <div id="panel-recipes" class="panel active">
+    <div class="filter-box">
+      <div class="filter-row">
+        <input type="text" id="recipe-search" class="search-input" placeholder="搜尋料理名稱、食材（如：番茄、淡水魚、龍蝦）或喜歡的角色..." oninput="renderRecipes()" />
+        <select id="tool-filter" onchange="renderRecipes()">
+          <option value="ALL">全部廚具</option>
+          <option value="煮鍋">🍲 煮鍋</option>
+          <option value="烤箱">🔥 烤箱</option>
+          <option value="榨汁機">🍹 榨汁機</option>
+        </select>
+        <select id="tier-filter" onchange="renderRecipes()">
+          <option value="ALL">全部品階</option>
+          <option value="基礎">基礎簡單料理</option>
+          <option value="進階">進階／紫色食材</option>
+          <option value="秘製">★ 友鄰秘製食譜</option>
+          <option value="夢幻">✨ 高階金色夢幻料理</option>
+        </select>
+        <button class="clear-btn" onclick="resetRecipeFilters()">清除篩選</button>
+      </div>
+      <div class="filter-row">
+        <label class="mode-toggle">
+          <input type="checkbox" id="match-all-ing" onchange="renderRecipes()" />
+          <span>嚴格模式（需同時包含所有已勾選食材）</span>
+        </label>
+      </div>
+      <div class="tag-group-title">快速點選常用食材（可複選）：</div>
+      <div class="ingredient-chips" id="ingredient-chips"></div>
+    </div>
+    <div class="result-bar">
+      <span id="recipe-count">載入中...</span>
+      <span>💡 點擊角色名稱可直接跳轉查看該角色送禮喜好</span>
+    </div>
+    <div class="grid" id="recipe-grid"></div>
+  </div>
+
+  <!-- 分頁 2：家具材料篩選 -->
+  <div id="panel-furniture" class="panel">
+    <div class="filter-box">
+      <div class="filter-row">
+        <input type="text" id="furn-search" class="search-input" placeholder="搜尋家具名稱、材料（如：原木、竹子、石塊、貝殼）或喜歡的角色..." oninput="renderFurniture()" />
+        <select id="series-filter" onchange="renderFurniture()">
+          <option value="ALL">全部家具系列</option>
+          <option value="基礎原木／木製">🪵 基礎原木／木製</option>
+          <option value="竹製與禾夏風">🎋 竹製與禾夏風</option>
+          <option value="藤草與塔法荒原">🌾 藤草與塔法荒原</option>
+          <option value="石製與礦物工業">🪨 石製與礦物工業</option>
+          <option value="海洋、水景與貝殼">🐚 海洋、水景與貝殼</option>
+          <option value="布藝、玩偶與夢幻臥室">🧸 布藝、玩偶與夢幻臥室</option>
+        </select>
+        <button class="clear-btn" onclick="resetFurnFilters()">清除篩選</button>
+      </div>
+      <div class="tag-group-title">快速點選常用製作材料（可複選）：</div>
+      <div class="ingredient-chips" id="furn-material-chips"></div>
+    </div>
+    <div class="result-bar">
+      <span id="furn-count">載入中...</span>
+      <span>💡 點擊角色名稱可直接跳轉查看該角色送禮喜好</span>
+    </div>
+    <div class="grid" id="furn-grid"></div>
+  </div>
+
+  <!-- 分頁 3：角色送禮查詢 -->
+  <div id="panel-npcs" class="panel">
+    <div class="filter-box">
+      <div class="filter-row">
+        <input type="text" id="npc-search" class="search-input" placeholder="搜尋角色名、禮物、料理或標籤（如：木製、燒烤、蘋果、綠色、薩飛里）..." oninput="renderNpcs()" />
+        <select id="gender-filter" onchange="renderNpcs()">
+          <option value="ALL">全部性別</option>
+          <option value="女">♀ 女性角色</option>
+          <option value="男">♂ 男性角色</option>
+        </select>
+        <select id="star-filter" onchange="renderNpcs()">
+          <option value="ALL">全部星系</option>
+          <option value="禾夏">禾夏星系</option>
+          <option value="塔法">塔法星系</option>
+          <option value="諾森">諾森星系</option>
+          <option value="帕沙">帕沙星系（隱藏）</option>
+          <option value="水系">水系／其他</option>
+        </select>
+        <button class="clear-btn" onclick="resetNpcFilters()">清除篩選</button>
+      </div>
+      <div class="tag-group-title">快速篩選常見送禮標籤 / 物品類型：</div>
+      <div class="ingredient-chips" id="gift-tag-chips"></div>
+    </div>
+    <div class="result-bar">
+      <span id="npc-count">載入中...</span>
+      <span>⚠️ 紅色區塊為討厭／避雷物品，送出會降好感或被退回</span>
+    </div>
+    <div class="grid" id="npc-grid"></div>
+  </div>
+</div>
+
+<script>
+const NPCS = [{"name": "雲果", "gender": "女", "birthday": "9月19日", "system": "禾夏", "favorites": "外婆菜飯、竹香蘋果冰、蘋果、竹子", "likes": "農牧裝飾、綠色、紅色、肥料袋、竹製、神祕菜餚、天然沙拉、蔬果沙拉、湯汁番茄魚", "hates": "黑色物品、塑料製品", "note": "初始/禾夏星系農耕鄰居，直接送生蘋果或竹子即可拿滿分好感"}, {"name": "綿朵莉", "gender": "女", "birthday": "7月5日", "system": "諾森", "favorites": "雜草、眠月睡袍、雲朵小餅乾、毛絨天空玩偶", "likes": "玩偶、藍色、白色、連衣裙、含番茄的東西、鮮花、天然沙拉、和煦花果茶", "hates": "魚、海岸生物、金屬、古典", "note": "初始/夢幻系鄰居，路邊拔雜草或採鮮花就能輕鬆刷好感"}, {"name": "幻雪", "gender": "女", "birthday": "9月9日", "system": "諾森", "favorites": "星野之境禮服裙、碧璃水景潭、羽筆星空書、小雪棉花娃娃", "likes": "蝴蝶、書架、書桌、連衣裙、紫色、甜點", "hates": "趕海生物、菠蘿（鳳梨）、菠蘿燴飯", "note": "神秘占星系鄰居，喜歡蝴蝶與書房裝飾"}, {"name": "伊佐奇", "gender": "男", "birthday": "7月22日", "system": "禾夏", "favorites": "獨角仙、野趣犬屋、黃金大兜丸雕像、獨角仙米糕包", "likes": "甲蟲、黃色、街道裝飾、運動、木製", "hates": "魚（水生生物）、古典", "note": "初始/捕蟲冒險系鄰居，抓獨角仙直接送最划算"}, {"name": "薩飛里", "gender": "男", "birthday": "8月8日", "system": "塔法", "favorites": "拾穗麥草垛、黃花仙人球盆栽、手作虎斑袋、驕陽橙運動鞋、落日原風滾草", "likes": "燒烤、棕色、藤草、烤製菜", "hates": "果蔬沙拉、浴缸、飲品、黑色、塑料", "note": "塔法 T31 區「草行樹宿之嶼」相遇（若開局選塔法星系則第一天直接認識）"}, {"name": "哈佩諾", "gender": "女", "birthday": "12月7日", "system": "塔法", "favorites": "泊光啟航氛圍燈、卡拉紅汁燴肉、泊光充能書櫃、有電充電樁、暖陽番茄豐收湯", "likes": "彩色、燉菜、木製、眼鏡", "hates": "筆記本電腦、玻璃製品", "note": "塔法 T31 區「巡航路口之嶼」相遇，平價送禮推薦木製家具或燉菜"}, {"name": "緹卡", "gender": "女", "birthday": "8月16日", "system": "塔法", "favorites": "牛油果（酪梨）、時尚黑框護目鏡、百果甜甜圈、果果樂實驗箱", "likes": "毛線、木製、綠色、水果、農牧裝飾、含水果的東西、馥郁瓜果茶", "hates": "學術用品、雜草", "note": "塔法 T31 區「碩果壓枝之嶼」相遇，直接送牛油果（酪梨）或水果最省事"}, {"name": "墨爾斯", "gender": "男", "birthday": "12月8日", "system": "水系", "favorites": "鮮美海鮮粥、海鮮粥、湯汁番茄魚、刺鍋海膽蒸蛋", "likes": "魚類、海鮮、貝殼、海洋生物、水產料理", "hates": "過度油膩肉類、重口味辛辣食物", "note": "海洋垂釣系鄰居，所有魚類與海鮮料理幾乎都喜歡"}, {"name": "多杰朗", "gender": "男", "birthday": "5月2日", "system": "禾夏", "favorites": "冬蟲夏草煲、牧流雲刺繡箱（牧流雲製帽箱）", "likes": "紅色、橙色、燒烤、頭戴物（頭部飾品）、浪漫、藤蔓、含海鮮的東西", "hates": "甲蟲、金屬", "note": "帽子與刺繡職人，喜歡燒烤與海鮮類料理"}, {"name": "鶴玉", "gender": "女", "birthday": "2月15日", "system": "禾夏", "favorites": "鶴長生書法組、地三鮮、得閒茶爐、迎客松種子", "likes": "白色、黑色、甜點、浴缸、水景、素菜", "hates": "葷菜、含魚料理、含海鮮料理", "note": "書法與茶道雅士，嚴格素食派（千萬別送肉、魚、海鮮！）"}, {"name": "蠻蠻", "gender": "女", "birthday": "2月22日", "system": "禾夏", "favorites": "桃林俠風木人樁、桃林俠風梅花樁、專業放映機", "likes": "黑色、白色、含水果的東西、拖鞋", "hates": "辣椒、淺藍/淺黃循環回收箱", "note": "武術風格鄰居，喜歡含水果的物品與黑白配色"}, {"name": "熱貝爾", "gender": "男", "birthday": "2月9日", "system": "諾森", "favorites": "流金石、轟炸大菇肉", "likes": "綠色、石製、青色、葷菜、冰箱", "hates": "素菜、古典、塑料", "note": "無肉不歡的礦石愛好者，討厭純素食"}, {"name": "納蕾娜（隱藏角色）", "gender": "女", "birthday": "6月8日", "system": "帕沙", "favorites": "樂謠拾音演出服、星空街風鈴、潮間曲樂譜架、瀾沙枕椅", "likes": "碎貝殼、浴缸、藍色、藝術、沙灘生物", "hates": "時鐘、辣椒", "note": "隱藏水母作曲家：前往塔法星海淺灘朝正北方航行至外觀像蛋糕的島嶼觸發"}, {"name": "巴布", "gender": "男", "birthday": "—", "system": "水系", "favorites": "豪華大漢堡、培根蛋吐司、濃湯", "likes": "礦石、木材、工具素材、份量大的料理", "hates": "精緻甜點、花草類", "note": "工匠採礦系鄰居，喜歡礦石、木材與大份量料理"}, {"name": "薩尼", "gender": "男", "birthday": "—", "system": "水系", "favorites": "陽光柳橙汁、水果拼盤、烤玉米", "likes": "貝殼、熱帶水果、海灘風格小物、水果", "hates": "厚重冬裝、濃郁燉菜", "note": "陽光海灘系鄰居，海邊撿貝殼或送熱帶水果即可"}];
+const RECIPES = [{"name": "天然沙拉", "tool": "煮鍋", "tier": "基礎", "formula": "任意水果 或 鮮花 ＋ 蘑菇", "tags": ["水果", "鮮花", "蘑菇"], "stamina": "基礎恢復", "likedBy": ["雲果", "綿朵莉"]}, {"name": "蔬果沙拉", "tool": "煮鍋", "tier": "基礎", "formula": "水果 ＋ 蔬菜", "tags": ["水果", "蔬菜"], "stamina": "基礎恢復", "likedBy": ["雲果"]}, {"name": "炒鮮蔬", "tool": "煮鍋", "tier": "基礎", "formula": "蔬菜 ＋ 蔬菜", "tags": ["蔬菜"], "stamina": "+40 體力", "likedBy": ["雲果", "鶴玉"]}, {"name": "菌菇湯", "tool": "煮鍋", "tier": "基礎", "formula": "蘑菇 ＋ 蘑菇", "tags": ["蘑菇"], "stamina": "+30 體力", "likedBy": ["雲果", "哈佩諾"]}, {"name": "穀物粥", "tool": "煮鍋", "tier": "基礎", "formula": "穀物 ＋ 穀物", "tags": ["穀物", "稻米"], "stamina": "+40 體力", "likedBy": ["雲果"]}, {"name": "暖暖陽湯麵", "tool": "煮鍋", "tier": "基礎", "formula": "小麥 ＋ 小麥", "tags": ["小麥", "穀物"], "stamina": "+40 體力", "likedBy": ["雲果"]}, {"name": "時魚湯", "tool": "煮鍋", "tier": "基礎", "formula": "魚 ＋ 魚", "tags": ["魚", "淡水魚", "海魚"], "stamina": "+40 體力", "likedBy": ["墨爾斯"]}, {"name": "蒸海鮮", "tool": "煮鍋", "tier": "基礎", "formula": "海鮮 ＋ 海鮮", "tags": ["海鮮"], "stamina": "+45 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "海鮮粥", "tool": "煮鍋", "tier": "基礎", "formula": "海鮮 ＋ 穀物", "tags": ["海鮮", "穀物", "稻米"], "stamina": "+45 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "湯汁番茄魚", "tool": "煮鍋", "tier": "基礎", "formula": "番茄 ＋ 淡水魚", "tags": ["番茄", "蔬菜", "淡水魚", "魚"], "stamina": "+45 體力", "likedBy": ["雲果", "墨爾斯", "綿朵莉"]}, {"name": "湯汁果香魚", "tool": "煮鍋", "tier": "基礎", "formula": "水果 ＋ 魚", "tags": ["水果", "魚"], "stamina": "基礎恢復", "likedBy": ["墨爾斯", "緹卡", "蠻蠻"]}, {"name": "炒蟹貝", "tool": "煮鍋", "tier": "基礎", "formula": "蟹 ＋ 貝類", "tags": ["蟹", "貝類", "海鮮"], "stamina": "+45 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "菌菇鮮魚羹", "tool": "煮鍋", "tier": "基礎", "formula": "蘑菇 ＋ 魚", "tags": ["蘑菇", "魚"], "stamina": "+40 體力", "likedBy": ["墨爾斯"]}, {"name": "靚仔魚蝦湯", "tool": "煮鍋", "tier": "基礎", "formula": "海魚 ＋ 蝦", "tags": ["海魚", "魚", "蝦", "海鮮"], "stamina": "+40 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "海膽龍蝦湯", "tool": "煮鍋", "tier": "基礎", "formula": "海膽 ＋ 龍蝦", "tags": ["海膽", "龍蝦", "海鮮"], "stamina": "+40 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "番茄龍蝦湯", "tool": "煮鍋", "tier": "基礎", "formula": "番茄 ＋ 龍蝦", "tags": ["番茄", "蔬菜", "龍蝦", "海鮮"], "stamina": "+40 體力", "likedBy": ["墨爾斯", "綿朵莉", "多杰朗"]}, {"name": "蟹蒸鮮", "tool": "煮鍋", "tier": "基礎", "formula": "蟹 ＋ 魚", "tags": ["蟹", "海鮮", "魚"], "stamina": "基礎恢復", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "鮮風一品鍋", "tool": "煮鍋", "tier": "基礎", "formula": "魚 ＋ 海鮮", "tags": ["魚", "海鮮"], "stamina": "基礎恢復", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "夏日風情鍋", "tool": "煮鍋", "tier": "基礎", "formula": "海鮮 ＋ 水果", "tags": ["海鮮", "水果"], "stamina": "基礎恢復", "likedBy": ["墨爾斯", "緹卡", "蠻蠻"]}, {"name": "鮮果叻沙海鮮", "tool": "煮鍋", "tier": "基礎", "formula": "水果 ＋ 海鮮", "tags": ["水果", "海鮮"], "stamina": "基礎恢復", "likedBy": ["墨爾斯", "緹卡", "蠻蠻"]}, {"name": "肉餅蒸蛋", "tool": "煮鍋", "tier": "基礎", "formula": "肉 ＋ 蛋", "tags": ["肉", "蛋"], "stamina": "基礎恢復", "likedBy": ["熱貝爾"]}, {"name": "握魚手捲", "tool": "煮鍋", "tier": "基礎", "formula": "海魚 ＋ 海魚", "tags": ["海魚", "魚"], "stamina": "基礎恢復", "likedBy": ["墨爾斯"]}, {"name": "家常什錦砂鍋", "tool": "煮鍋", "tier": "基礎", "formula": "素菜/葷菜 ＋ 素菜/葷菜", "tags": ["蔬菜", "肉"], "stamina": "+45 體力", "likedBy": ["哈佩諾"]}, {"name": "珍稀什錦砂鍋", "tool": "煮鍋", "tier": "進階", "formula": "紫色素菜/葷菜 ＋ 素菜/葷菜", "tags": ["蔬菜", "肉"], "stamina": "+45 體力", "likedBy": ["哈佩諾"]}, {"name": "胡蘿蔔燉肉", "tool": "煮鍋", "tier": "進階", "formula": "紫色胡蘿蔔 ＋ 肉", "tags": ["胡蘿蔔", "蔬菜", "肉"], "stamina": "+50 體力", "likedBy": ["哈佩諾", "熱貝爾"]}, {"name": "四時蔬果湯", "tool": "煮鍋", "tier": "進階", "formula": "紫色水果 ＋ 蔬菜", "tags": ["水果", "蔬菜"], "stamina": "+50 體力", "likedBy": ["雲果", "緹卡", "鶴玉"]}, {"name": "沁涼水果麵", "tool": "煮鍋", "tier": "進階", "formula": "水果 ＋ 紫色小麥", "tags": ["水果", "小麥", "穀物"], "stamina": "+60 體力", "likedBy": ["緹卡", "蠻蠻"]}, {"name": "海鮮大鋪麵", "tool": "煮鍋", "tier": "進階", "formula": "紫色海鮮 ＋ 小麥", "tags": ["海鮮", "小麥", "穀物"], "stamina": "+70 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "果香魚壺", "tool": "煮鍋", "tier": "進階", "formula": "水果 ＋ 紫色魚", "tags": ["水果", "魚"], "stamina": "+70 體力", "likedBy": ["墨爾斯", "緹卡"]}, {"name": "菠蘿燴飯", "tool": "煮鍋", "tier": "進階", "formula": "紫色菠蘿 ＋ 穀物", "tags": ["菠蘿", "水果", "穀物", "稻米"], "stamina": "進階恢復", "likedBy": ["緹卡", "蠻蠻"]}, {"name": "蔬山土豆泥", "tool": "煮鍋", "tier": "進階", "formula": "紫色土豆 ＋ 蔬菜", "tags": ["土豆", "蔬菜"], "stamina": "進階恢復", "likedBy": ["雲果", "鶴玉"]}, {"name": "果蔬沙拉（三材）", "tool": "煮鍋", "tier": "進階", "formula": "水果 ＋ 黃瓜 ＋ 胡蘿蔔", "tags": ["水果", "黃瓜", "胡蘿蔔", "蔬菜"], "stamina": "+60 體力", "likedBy": ["雲果", "緹卡"]}, {"name": "茄茄擂辣飯", "tool": "煮鍋", "tier": "進階", "formula": "紫色茄子 ＋ 辣椒 ＋ 稻米", "tags": ["茄子", "辣椒", "蔬菜", "稻米", "穀物"], "stamina": "+70 體力", "likedBy": ["雲果"]}, {"name": "刺鍋海膽蒸蛋", "tool": "煮鍋", "tier": "進階", "formula": "紫色海膽 ＋ 蟹 ＋ 蛋", "tags": ["海膽", "蟹", "海鮮", "蛋"], "stamina": "+70 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "滿滿大燴菜", "tool": "煮鍋", "tier": "進階", "formula": "蘑菇 ＋ 紫色玉米 ＋ 蔬菜", "tags": ["蘑菇", "玉米", "蔬菜"], "stamina": "+70 體力", "likedBy": ["雲果", "哈佩諾"]}, {"name": "番筍紅宋湯", "tool": "煮鍋", "tier": "進階", "formula": "紫色番茄 ＋ 竹筍 ＋ 土豆", "tags": ["番茄", "竹筍", "土豆", "蔬菜"], "stamina": "+70 體力", "likedBy": ["雲果", "綿朵莉", "哈佩諾"]}, {"name": "★冬蟲夏草煲（秘製）", "tool": "煮鍋", "tier": "秘製", "formula": "蘑菇 ＋ 竹筍 ＋ 紫色蔬菜", "tags": ["蘑菇", "竹筍", "蔬菜"], "stamina": "+70 體力", "likedBy": ["多杰朗", "雲果"]}, {"name": "★地三鮮（秘製）", "tool": "煮鍋", "tier": "秘製", "formula": "土豆 ＋ 紫色茄子 ＋ 辣椒", "tags": ["土豆", "茄子", "辣椒", "蔬菜"], "stamina": "+80 體力", "likedBy": ["鶴玉", "雲果"]}, {"name": "★卡拉紅汁燉肉（秘製）", "tool": "煮鍋", "tier": "秘製", "formula": "紫色葷菜 ＋ 穀物", "tags": ["肉", "穀物"], "stamina": "+90 體力", "likedBy": ["哈佩諾", "熱貝爾"]}, {"name": "★轟炸大菇肉（秘製）", "tool": "煮鍋", "tier": "秘製", "formula": "蘑菇 ＋ 紫色海鮮", "tags": ["蘑菇", "海鮮"], "stamina": "+90 體力", "likedBy": ["熱貝爾", "多杰朗"]}, {"name": "珍蟹醃篤鮮", "tool": "煮鍋", "tier": "進階", "formula": "紫色蟹 ＋ 竹筍 ＋ 竹筍", "tags": ["蟹", "海鮮", "竹筍"], "stamina": "+80 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "鮮篤魚湯", "tool": "煮鍋", "tier": "進階", "formula": "竹筍 ＋ 蔬菜 ＋ 紫色魚", "tags": ["竹筍", "蔬菜", "魚"], "stamina": "+80 體力", "likedBy": ["墨爾斯"]}, {"name": "裹裹蝦炸魚", "tool": "煮鍋", "tier": "進階", "formula": "魚 ＋ 穀物 ＋ 紫色蝦", "tags": ["魚", "穀物", "蝦", "海鮮"], "stamina": "+80 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "年糕蔬菇麵", "tool": "煮鍋", "tier": "進階", "formula": "小麥 ＋ 稻米 ＋ 蘑菇 ＋ 蔬菜", "tags": ["小麥", "稻米", "穀物", "蘑菇", "蔬菜"], "stamina": "+80 體力", "likedBy": ["雲果", "鶴玉"]}, {"name": "握魚大手卷", "tool": "煮鍋", "tier": "進階", "formula": "海魚 ＋ 蔬菜 ＋ 紫色稻米", "tags": ["海魚", "魚", "蔬菜", "稻米", "穀物"], "stamina": "+90 體力", "likedBy": ["墨爾斯"]}, {"name": "晶彩蒸魚飯", "tool": "煮鍋", "tier": "進階", "formula": "紫色淡水魚 ＋ 稻米 ＋ 蔬菜", "tags": ["淡水魚", "魚", "稻米", "穀物", "蔬菜"], "stamina": "+90 體力", "likedBy": ["墨爾斯"]}, {"name": "魚蔬大拉麵", "tool": "煮鍋", "tier": "進階", "formula": "魚 ＋ 蔬菜 ＋ 紫色小麥", "tags": ["魚", "蔬菜", "小麥", "穀物"], "stamina": "+90 體力", "likedBy": ["墨爾斯"]}, {"name": "辣龍蝦過海", "tool": "煮鍋", "tier": "進階", "formula": "水果 ＋ 辣椒 ＋ 紫色龍蝦", "tags": ["水果", "辣椒", "龍蝦", "海鮮"], "stamina": "+90 體力", "likedBy": ["多杰朗", "緹卡"]}, {"name": "花香蜜瓜派", "tool": "煮鍋", "tier": "進階", "formula": "紫色甜瓜 ＋ 小麥 ＋ 鮮花", "tags": ["甜瓜", "水果", "小麥", "鮮花"], "stamina": "進階恢復", "likedBy": ["綿朵莉", "緹卡", "鶴玉"]}, {"name": "外婆菜飯", "tool": "煮鍋", "tier": "進階", "formula": "胡蘿蔔 ＋ 番茄 ＋ 卷心菜 ＋ 紫色穀物", "tags": ["胡蘿蔔", "番茄", "卷心菜", "蔬菜", "穀物"], "stamina": "+160 體力", "likedBy": ["雲果", "綿朵莉"]}, {"name": "多果流彩撈飯", "tool": "煮鍋", "tier": "夢幻", "formula": "黃水果 ＋ 綠水果 ＋ 紅水果 ＋ 紫色穀物", "tags": ["水果", "穀物"], "stamina": "+110 體力", "likedBy": ["緹卡", "蠻蠻"]}, {"name": "夢幻什錦砂鍋", "tool": "煮鍋", "tier": "夢幻", "formula": "金色素菜/葷菜 ＋ 素菜/葷菜", "tags": ["蔬菜", "肉"], "stamina": "+110 體力", "likedBy": ["哈佩諾"]}, {"name": "夢幻錦繡香蔬宴", "tool": "煮鍋", "tier": "夢幻", "formula": "竹筍 ＋ 金色蔬菜 ＋ 鮮花", "tags": ["竹筍", "蔬菜", "鮮花"], "stamina": "+120 體力", "likedBy": ["雲果", "綿朵莉", "鶴玉"]}, {"name": "鮮風龍蝦鍋", "tool": "煮鍋", "tier": "夢幻", "formula": "紫色龍蝦 ＋ 淡水魚 ＋ 貝類 ＋ 蘑菇", "tags": ["龍蝦", "淡水魚", "魚", "貝類", "海鮮", "蘑菇"], "stamina": "+120 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "夢幻三仙過海魚", "tool": "煮鍋", "tier": "夢幻", "formula": "金色海魚 ＋ 蘑菇 ＋ 番茄", "tags": ["海魚", "魚", "蘑菇", "番茄", "蔬菜"], "stamina": "+130 體力", "likedBy": ["墨爾斯", "綿朵莉"]}, {"name": "夢幻雙色升魚筵", "tool": "煮鍋", "tier": "夢幻", "formula": "金色淡水魚 ＋ 綠蔬菜 ＋ 紅蔬菜", "tags": ["淡水魚", "魚", "蔬菜"], "stamina": "+140 體力", "likedBy": ["墨爾斯"]}, {"name": "夢幻番茄湯汁麵", "tool": "煮鍋", "tier": "夢幻", "formula": "大蒜 ＋ 小麥 ＋ 奶 ＋ 金色番茄", "tags": ["大蒜", "小麥", "奶", "番茄", "蔬菜"], "stamina": "+150 體力", "likedBy": ["雲果", "綿朵莉"]}, {"name": "夢幻金玉滿堂飯", "tool": "煮鍋", "tier": "夢幻", "formula": "肉 ＋ 蛋 ＋ 蔬菜 ＋ 金色稻米", "tags": ["肉", "蛋", "蔬菜", "稻米", "穀物"], "stamina": "+150 體力", "likedBy": ["熱貝爾"]}, {"name": "夢幻海岸蝦魚筵", "tool": "煮鍋", "tier": "夢幻", "formula": "金色蝦 ＋ 魚 ＋ 蔬菜 ＋ 蘑菇", "tags": ["蝦", "海鮮", "魚", "蔬菜", "蘑菇"], "stamina": "+170 體力", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "夢幻魚鮮壽司", "tool": "煮鍋", "tier": "夢幻", "formula": "金色魚 ＋ 稻米 ＋ 稻米 ＋ 蔬菜", "tags": ["魚", "稻米", "穀物", "蔬菜"], "stamina": "+180 體力", "likedBy": ["墨爾斯"]}, {"name": "夢幻全家福塔可", "tool": "煮鍋", "tier": "夢幻", "formula": "蝦 ＋ 肉 ＋ 蔬菜 ＋ 金色玉米", "tags": ["蝦", "海鮮", "肉", "蔬菜", "玉米"], "stamina": "夢幻恢復", "likedBy": ["多杰朗", "熱貝爾"]}, {"name": "夢幻卷心仙春卷", "tool": "煮鍋", "tier": "夢幻", "formula": "肉 ＋ 肉 ＋ 蔬菜 ＋ 金色卷心菜", "tags": ["肉", "卷心菜", "蔬菜"], "stamina": "夢幻恢復", "likedBy": ["熱貝爾"]}, {"name": "夢幻熗爆辣鮮飯", "tool": "煮鍋", "tier": "夢幻", "formula": "海鮮 ＋ 蔬菜 ＋ 稻米 ＋ 金色辣椒", "tags": ["海鮮", "蔬菜", "稻米", "辣椒"], "stamina": "夢幻恢復", "likedBy": ["多杰朗"]}, {"name": "夢幻胡蘿蔔濃湯", "tool": "煮鍋", "tier": "夢幻", "formula": "土豆 ＋ 番茄 ＋ 肉 ＋ 金色胡蘿蔔", "tags": ["土豆", "番茄", "肉", "胡蘿蔔", "蔬菜"], "stamina": "夢幻恢復", "likedBy": ["哈佩諾", "綿朵莉"]}, {"name": "夢幻舒身沙拉", "tool": "煮鍋", "tier": "夢幻", "formula": "辣椒 ＋ 蝦 ＋ 蛋 ＋ 金色黃瓜", "tags": ["辣椒", "蝦", "海鮮", "蛋", "黃瓜", "蔬菜"], "stamina": "夢幻恢復", "likedBy": ["多杰朗"]}, {"name": "夢幻茄鯗丸子宴", "tool": "煮鍋", "tier": "夢幻", "formula": "肉 ＋ 蘑菇 ＋ 竹筍 ＋ 金色茄子", "tags": ["肉", "蘑菇", "竹筍", "茄子", "蔬菜"], "stamina": "夢幻恢復", "likedBy": ["熱貝爾"]}, {"name": "夢幻蒜辣蟹肉煲", "tool": "煮鍋", "tier": "夢幻", "formula": "大蒜 ＋ 辣椒 ＋ 肉 ＋ 金色蟹", "tags": ["大蒜", "辣椒", "肉", "蟹", "海鮮"], "stamina": "夢幻恢復", "likedBy": ["多杰朗", "熱貝爾"]}, {"name": "烤米布丁", "tool": "烤箱", "tier": "基礎", "formula": "稻米 ＋ 稻米", "tags": ["稻米", "穀物"], "stamina": "烤製主食", "likedBy": ["鶴玉"]}, {"name": "蘑菇果蔬烤串", "tool": "烤箱", "tier": "基礎", "formula": "蘑菇 ＋ 蔬菜", "tags": ["蘑菇", "蔬菜"], "stamina": "烤製料理", "likedBy": ["薩飛里", "多杰朗", "雲果"]}, {"name": "蔬風烤魚", "tool": "烤箱", "tier": "基礎", "formula": "淡水魚 ＋ 蔬菜", "tags": ["淡水魚", "魚", "蔬菜"], "stamina": "烤製料理", "likedBy": ["薩飛里", "多杰朗", "墨爾斯"]}, {"name": "魚香焗飯", "tool": "烤箱", "tier": "基礎", "formula": "魚 ＋ 水稻（稻米）", "tags": ["魚", "稻米", "穀物"], "stamina": "烤製主食", "likedBy": ["墨爾斯"]}, {"name": "果酥烤魚", "tool": "烤箱", "tier": "基礎", "formula": "魚 ＋ 水果", "tags": ["魚", "水果"], "stamina": "烤製料理", "likedBy": ["薩飛里", "多杰朗", "墨爾斯", "緹卡"]}, {"name": "海鮮焗飯（海燴焗飯）", "tool": "烤箱", "tier": "進階", "formula": "紫色海鮮 ＋ 稻米（穀類）", "tags": ["海鮮", "稻米", "穀物"], "stamina": "進階烤製", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "珍稀什錦燒烤", "tool": "烤箱", "tier": "進階", "formula": "紫色素菜/葷菜 ＋ 素菜/葷菜", "tags": ["蔬菜", "肉"], "stamina": "進階烤製", "likedBy": ["薩飛里", "多杰朗"]}, {"name": "美味海風披薩", "tool": "烤箱", "tier": "進階", "formula": "紫色小麥 ＋ 蔬菜 ＋ 海鮮", "tags": ["小麥", "穀物", "蔬菜", "海鮮"], "stamina": "進階烤製", "likedBy": ["墨爾斯", "多杰朗"]}, {"name": "蒜香流心奶麵包", "tool": "烤箱", "tier": "進階", "formula": "紫色大蒜 ＋ 穀類 ＋ 奶", "tags": ["大蒜", "穀物", "奶"], "stamina": "進階烘焙", "likedBy": ["巴布"]}, {"name": "炙魚烤蝦貝", "tool": "烤箱", "tier": "進階", "formula": "紫色海魚 ＋ 蝦 ＋ 貝類", "tags": ["海魚", "魚", "蝦", "貝類", "海鮮"], "stamina": "進階烤製", "likedBy": ["薩飛里", "多杰朗", "墨爾斯"]}, {"name": "海岸風情烤串", "tool": "烤箱", "tier": "進階", "formula": "紫色海鮮 ＋ 水果 ＋ 肉", "tags": ["海鮮", "水果", "肉"], "stamina": "進階烤製", "likedBy": ["薩飛里", "多杰朗", "熱貝爾"]}, {"name": "和煦花果茶", "tool": "榨汁機", "tier": "基礎", "formula": "鮮花 ＋ 鮮花", "tags": ["鮮花"], "stamina": "飲品恢復", "likedBy": ["綿朵莉", "鶴玉"]}, {"name": "馥郁瓜果茶", "tool": "榨汁機", "tier": "基礎", "formula": "水果 ＋ 水果", "tags": ["水果"], "stamina": "飲品恢復", "likedBy": ["緹卡", "蠻蠻", "薩尼"]}, {"name": "珍稀什錦飲", "tool": "榨汁機", "tier": "進階", "formula": "紫色素菜/葷菜 ＋ 素菜/葷菜", "tags": ["蔬菜", "水果"], "stamina": "飲品恢復", "likedBy": ["緹卡"]}, {"name": "綿綿麥奶", "tool": "榨汁機", "tier": "進階", "formula": "紫色小麥 ＋ 奶", "tags": ["小麥", "穀物", "奶"], "stamina": "飲品恢復", "likedBy": ["綿朵莉"]}, {"name": "浸香果麥奶", "tool": "榨汁機", "tier": "進階", "formula": "紫色水果 ＋ 小麥 ＋ 奶", "tags": ["水果", "小麥", "奶"], "stamina": "飲品恢復", "likedBy": ["緹卡", "蠻蠻"]}, {"name": "珍蔬麥飲", "tool": "榨汁機", "tier": "進階", "formula": "紫色蔬菜 ＋ 小麥 ＋ 小麥", "tags": ["蔬菜", "小麥", "穀物"], "stamina": "飲品恢復", "likedBy": ["雲果"]}, {"name": "莓果拌拌碗", "tool": "榨汁機", "tier": "進階", "formula": "火龍果 ＋ 藍莓 ＋ 奶", "tags": ["水果", "奶"], "stamina": "甜點飲品", "likedBy": ["緹卡", "蠻蠻", "鶴玉"]}];
+const FURNITURE = [{"name": "原木工作台／簡易木桌", "series": "基礎原木／木製", "materials": "原木（或軟木） × 4～6", "tags": ["原木", "木製", "木材"], "source": "初始主線解鎖", "likedBy": ["哈佩諾", "伊佐奇", "緹卡", "巴布"]}, {"name": "原木矮凳／木椅", "series": "基礎原木／木製", "materials": "原木 × 2～4", "tags": ["原木", "木製", "木材"], "source": "初始圖紙（最省料送禮首選）", "likedBy": ["哈佩諾", "伊佐奇", "緹卡", "巴布"]}, {"name": "原木柵欄（一組）", "series": "基礎原木／木製", "materials": "原木 × 3", "tags": ["原木", "木製", "木材", "街道裝飾"], "source": "星球開墾任務解鎖", "likedBy": ["哈佩諾", "伊佐奇", "緹卡"]}, {"name": "原木置物箱／收納櫃", "series": "基礎原木／木製", "materials": "原木 × 6 ＋ 鐵礦石（或銅礦錠） × 2", "tags": ["原木", "木製", "鐵礦石", "礦石"], "source": "主線儲物教學解鎖", "likedBy": ["哈佩諾", "伊佐奇", "巴布"]}, {"name": "田園木製花架", "series": "基礎原木／木製", "materials": "原木 × 4 ＋ 雜草（或纖維） × 4", "tags": ["原木", "木製", "雜草", "農牧裝飾"], "source": "農耕繁榮度獎勵", "likedBy": ["哈佩諾", "緹卡", "雲果"]}, {"name": "木製路標／告示牌", "series": "基礎原木／木製", "materials": "原木 × 3 ＋ 黏土 × 1", "tags": ["原木", "木製", "黏土", "街道裝飾"], "source": "露卡商店／主線", "likedBy": ["哈佩諾", "伊佐奇"]}, {"name": "竹編矮桌／竹茶几", "series": "竹製與禾夏風", "materials": "竹子 × 4 ＋ 藤草（植物纖維） × 2", "tags": ["竹子", "竹製", "藤草"], "source": "禾夏星系／雲果好感", "likedBy": ["雲果", "鶴玉", "多杰朗"]}, {"name": "竹編坐墊／竹椅", "series": "竹製與禾夏風", "materials": "竹子 × 3 ＋ 棉花（或毛線） × 2", "tags": ["竹子", "竹製", "棉花", "毛線"], "source": "禾夏星系圖紙", "likedBy": ["雲果", "緹卡"]}, {"name": "竹製屏風", "series": "竹製與禾夏風", "materials": "竹子 × 6 ＋ 紙張（或植物纖維） × 4", "tags": ["竹子", "竹製", "藤草"], "source": "禾夏星系圖紙", "likedBy": ["雲果", "鶴玉"]}, {"name": "竹籬笆", "series": "竹製與禾夏風", "materials": "竹子 × 3", "tags": ["竹子", "竹製", "農牧裝飾"], "source": "禾夏星系圖紙", "likedBy": ["雲果", "緹卡"]}, {"name": "古風書法桌／茶爐架", "series": "竹製與禾夏風", "materials": "硬木 × 4 ＋ 竹子 × 4 ＋ 石塊 × 2", "tags": ["硬木", "竹子", "竹製", "石塊", "書桌"], "source": "鶴玉好感／禾夏高階圖紙", "likedBy": ["鶴玉", "雲果", "幻雪"]}, {"name": "拾穗麥草垛", "series": "藤草與塔法荒原", "materials": "小麥草（或乾草） × 8 ＋ 植物纖維 × 4", "tags": ["小麥", "藤草", "農牧裝飾"], "source": "塔法星系／薩飛里好感", "likedBy": ["薩飛里", "雲果", "緹卡"]}, {"name": "藤編收納籃／坐墩", "series": "藤草與塔法荒原", "materials": "藤草（植物纖維） × 6", "tags": ["藤草"], "source": "塔法星系圖紙", "likedBy": ["薩飛里", "多杰朗"]}, {"name": "沙原仙人掌盆栽", "series": "藤草與塔法荒原", "materials": "黏土 × 3 ＋ 沙礫（或石塊） × 2 ＋ 多肉採集物 × 2", "tags": ["黏土", "石塊", "綠色"], "source": "塔法星系／薩飛里好感", "likedBy": ["薩飛里", "雲果", "緹卡"]}, {"name": "落日原風滾草擺飾", "series": "藤草與塔法荒原", "materials": "乾草／雜草 × 6 ＋ 樹枝 × 3", "tags": ["雜草", "藤草", "棕色"], "source": "塔法星系探索圖紙", "likedBy": ["薩飛里"]}, {"name": "石砌矮牆／石柵欄", "series": "石製與礦物工業", "materials": "石塊 × 4", "tags": ["石塊", "石製", "街道裝飾"], "source": "基礎採礦任務解鎖", "likedBy": ["熱貝爾", "伊佐奇"]}, {"name": "石製庭院燈／篝火堆", "series": "石製與礦物工業", "materials": "石塊 × 5 ＋ 原木 × 2 ＋ 煤炭（或螢光石） × 1", "tags": ["石塊", "石製", "原木", "礦石"], "source": "基礎露營任務解鎖", "likedBy": ["熱貝爾", "巴布"]}, {"name": "礦工工具架／鐵製工作檯", "series": "石製與礦物工業", "materials": "硬木 × 4 ＋ 鐵錠 × 4", "tags": ["硬木", "鐵錠", "礦石", "工具素材"], "source": "採礦等級提升解鎖", "likedBy": ["巴布"]}, {"name": "流金石擺飾／礦石標本台", "series": "石製與礦物工業", "materials": "石塊 × 4 ＋ 稀有礦石（流金石／水晶） × 2", "tags": ["石塊", "石製", "礦石"], "source": "熱貝爾好感／諾森星系", "likedBy": ["熱貝爾", "巴布"]}, {"name": "貝殼風鈴", "series": "海洋、水景與貝殼", "materials": "海螺／貝殼 × 4 ＋ 植物纖維 × 2 ＋ 漂流木 × 1", "tags": ["貝殼", "藤草", "原木"], "source": "趕海探索／帕沙星系", "likedBy": ["納蕾娜（隱藏角色）", "墨爾斯", "薩尼"]}, {"name": "珍珠貝殼燈", "series": "海洋、水景與貝殼", "materials": "貝殼 × 3 ＋ 珍珠 × 1 ＋ 玻璃 × 2", "tags": ["貝殼", "珍珠", "玻璃"], "source": "帕沙星系高階圖紙", "likedBy": ["納蕾娜（隱藏角色）", "墨爾斯", "薩尼"]}, {"name": "庭院水景潭／石水盆", "series": "海洋、水景與貝殼", "materials": "石塊 × 8 ＋ 黏土 × 4 ＋ 水晶／鵝卵石 × 3", "tags": ["石塊", "石製", "黏土", "水景"], "source": "幻雪／鶴玉好感圖紙", "likedBy": ["幻雪", "鶴玉", "熱貝爾"]}, {"name": "沙灘躺椅／遮陽傘", "series": "海洋、水景與貝殼", "materials": "原木（或竹子） × 4 ＋ 布料（棉花加工） × 4", "tags": ["原木", "竹子", "棉花", "海灘風格小物"], "source": "海灘活動／薩尼圖紙", "likedBy": ["薩尼", "納蕾娜（隱藏角色）"]}, {"name": "雲朵抱枕／毛絨玩偶", "series": "布藝、玩偶與夢幻臥室", "materials": "棉花 × 6 ＋ 毛線 × 3", "tags": ["棉花", "毛線", "玩偶", "白色"], "source": "綿朵莉好感／諾森星系", "likedBy": ["綿朵莉", "幻雪", "緹卡"]}, {"name": "星夜書架／占星書桌", "series": "布藝、玩偶與夢幻臥室", "materials": "硬木 × 6 ＋ 玻璃 × 2 ＋ 螢光粉／星塵 × 2", "tags": ["硬木", "玻璃", "書架", "書桌", "紫色"], "source": "幻雪好感／諾森星系", "likedBy": ["幻雪"]}, {"name": "蕾絲雙人床／夢幻衣櫃", "series": "布藝、玩偶與夢幻臥室", "materials": "硬木 × 8 ＋ 布料 × 6 ＋ 羽毛 × 2", "tags": ["硬木", "棉花", "白色"], "source": "房屋擴建／諾森高階圖紙", "likedBy": ["綿朵莉", "鶴玉"]}];
+
+const COMMON_INGREDIENTS = [
+  "番茄", "蘑菇", "水果", "鮮花", "蔬菜", "淡水魚", "海魚", "魚",
+  "海鮮", "蝦", "蟹", "貝類", "龍蝦", "海膽", "小麥", "稻米", "穀物",
+  "肉", "蛋", "奶", "土豆", "胡蘿蔔", "辣椒", "竹筍", "大蒜", "玉米", "茄子", "黃瓜"
+];
+
+const COMMON_FURN_MATERIALS = [
+  "原木", "硬木", "竹子", "藤草", "石塊", "礦石", "黏土",
+  "貝殼", "玻璃", "棉花", "毛線", "雜草", "木製", "竹製", "石製"
+];
+
+const COMMON_GIFT_TAGS = [
+  "木製", "竹製", "石製", "燒烤", "燉菜", "綠色", "紅色", "藍色", "白色", "黑色",
+  "水果", "鮮花", "魚", "海鮮", "貝殼", "甲蟲", "農牧裝飾", "浴缸", "甜點", "葷菜", "素菜"
+];
+
+let selectedIngredients = new Set();
+let selectedFurnMaterials = new Set();
+let selectedGiftTag = "";
+
+function init() {
+  const ingContainer = document.getElementById("ingredient-chips");
+  COMMON_INGREDIENTS.forEach(ing => {
+    const el = document.createElement("span");
+    el.className = "chip";
+    el.textContent = ing;
+    el.onclick = () => {
+      if (selectedIngredients.has(ing)) {
+        selectedIngredients.delete(ing);
+        el.classList.remove("selected");
+      } else {
+        selectedIngredients.add(ing);
+        el.classList.add("selected");
+      }
+      renderRecipes();
+    };
+    ingContainer.appendChild(el);
+  });
+
+  const furnMatContainer = document.getElementById("furn-material-chips");
+  COMMON_FURN_MATERIALS.forEach(mat => {
+    const el = document.createElement("span");
+    el.className = "chip";
+    el.textContent = mat;
+    el.onclick = () => {
+      if (selectedFurnMaterials.has(mat)) {
+        selectedFurnMaterials.delete(mat);
+        el.classList.remove("selected");
+      } else {
+        selectedFurnMaterials.add(mat);
+        el.classList.add("selected");
+      }
+      renderFurniture();
+    };
+    furnMatContainer.appendChild(el);
+  });
+
+  const giftContainer = document.getElementById("gift-tag-chips");
+  COMMON_GIFT_TAGS.forEach(tag => {
+    const el = document.createElement("span");
+    el.className = "chip";
+    el.textContent = tag;
+    el.onclick = () => {
+      const searchBox = document.getElementById("npc-search");
+      if (selectedGiftTag === tag) {
+        selectedGiftTag = "";
+        searchBox.value = "";
+        el.classList.remove("selected");
+      } else {
+        document.querySelectorAll("#gift-tag-chips .chip").forEach(c => c.classList.remove("selected"));
+        selectedGiftTag = tag;
+        searchBox.value = tag;
+        el.classList.add("selected");
+      }
+      renderNpcs();
+    };
+    giftContainer.appendChild(el);
+  });
+
+  renderRecipes();
+  renderFurniture();
+  renderNpcs();
+}
+
+function switchTab(tab) {
+  const map = ["recipes", "furniture", "npcs"];
+  document.querySelectorAll(".tab-btn").forEach((b, i) => {
+    b.classList.toggle("active", map[i] === tab);
+  });
+  map.forEach(t => {
+    document.getElementById("panel-" + t).classList.toggle("active", t === tab);
+  });
+}
+
+function formatFormula(text) {
+  return text
+    .replace(/(紫色[^\s＋）]+)/g, '<span class="rarity-purple">$1</span>')
+    .replace(/(金色[^\s＋）]+)/g, '<span class="rarity-gold">$1</span>');
+}
+
+function jumpToNpc(npcName) {
+  switchTab("npcs");
+  document.querySelectorAll("#gift-tag-chips .chip").forEach(c => c.classList.remove("selected"));
+  selectedGiftTag = "";
+  document.getElementById("gender-filter").value = "ALL";
+  document.getElementById("star-filter").value = "ALL";
+  document.getElementById("npc-search").value = npcName.replace("（隱藏角色）", "");
+  renderNpcs();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderRecipes() {
+  const kw = document.getElementById("recipe-search").value.trim().toLowerCase();
+  const tool = document.getElementById("tool-filter").value;
+  const tier = document.getElementById("tier-filter").value;
+  const matchAll = document.getElementById("match-all-ing").checked;
+
+  const filtered = RECIPES.filter(r => {
+    if (tool !== "ALL" && r.tool !== tool) return false;
+    if (tier !== "ALL" && r.tier !== tier) return false;
+
+    if (selectedIngredients.size > 0) {
+      const selArr = Array.from(selectedIngredients);
+      if (matchAll) {
+        if (!selArr.every(ing => r.tags.includes(ing) || r.formula.includes(ing))) return false;
+      } else {
+        if (!selArr.some(ing => r.tags.includes(ing) || r.formula.includes(ing))) return false;
+      }
+    }
+
+    if (kw) {
+      const hay = `${r.name} ${r.formula} ${r.tags.join(" ")} ${r.likedBy.join(" ")}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("recipe-count").textContent = `共篩選出 ${filtered.length} 道料理（總計 ${RECIPES.length} 道）`;
+  document.getElementById("recipe-grid").innerHTML = filtered.map(r => {
+    const toolClass = r.tool === "煮鍋" ? "badge-pot" : r.tool === "烤箱" ? "badge-oven" : "badge-juicer";
+    const npcHtml = r.likedBy.length
+      ? r.likedBy.map(n => `<span class="npc-pill" onclick="jumpToNpc('${n}')">${n}</span>`).join("")
+      : `<span style="color:#999;">通用回復料理</span>`;
+    return `
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <div class="card-title">${r.name}</div>
+            <span class="badge ${toolClass}">${r.tool}｜${r.tier}</span>
+          </div>
+          <div class="recipe-ingredients">🧂 ${formatFormula(r.formula)}</div>
+          <div class="meta-line">⚡ 效果：${r.stamina}</div>
+        </div>
+        <div class="npc-links">
+          ❤️ 喜歡此料理的角色：<br>${npcHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderFurniture() {
+  const kw = document.getElementById("furn-search").value.trim().toLowerCase();
+  const series = document.getElementById("series-filter").value;
+
+  const filtered = FURNITURE.filter(f => {
+    if (series !== "ALL" && f.series !== series) return false;
+    if (selectedFurnMaterials.size > 0) {
+      const selArr = Array.from(selectedFurnMaterials);
+      if (!selArr.some(m => f.tags.includes(m) || f.materials.includes(m))) return false;
+    }
+    if (kw) {
+      const hay = `${f.name} ${f.series} ${f.materials} ${f.tags.join(" ")} ${f.source} ${f.likedBy.join(" ")}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("furn-count").textContent = `共篩選出 ${filtered.length} 項家具（總計 ${FURNITURE.length} 項）`;
+  document.getElementById("furn-grid").innerHTML = filtered.map(f => {
+    const npcHtml = f.likedBy.map(n => `<span class="npc-pill" onclick="jumpToNpc('${n}')">${n}</span>`).join("");
+    return `
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <div class="card-title">${f.name}</div>
+            <span class="badge badge-furn">${f.series}</span>
+          </div>
+          <div class="furn-materials">🔨 材料：${f.materials}</div>
+          <div class="meta-line">📜 圖紙來源：${f.source}</div>
+        </div>
+        <div class="npc-links">
+          ❤️ 喜歡此風格／家具的角色：<br>${npcHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderNpcs() {
+  const kw = document.getElementById("npc-search").value.trim().toLowerCase();
+  const gender = document.getElementById("gender-filter").value;
+  const star = document.getElementById("star-filter").value;
+
+  const filtered = NPCS.filter(n => {
+    if (gender !== "ALL" && n.gender !== gender) return false;
+    if (star !== "ALL" && n.system !== star) return false;
+    if (kw) {
+      const hay = `${n.name} ${n.system} ${n.note} ${n.favorites} ${n.likes}`.toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("npc-count").textContent = `共顯示 ${filtered.length} 位角色（總計 ${NPCS.length} 位）`;
+  document.getElementById("npc-grid").innerHTML = filtered.map(n => {
+    const gClass = n.gender === "女" ? "badge-female" : "badge-male";
+    const gSymbol = n.gender === "女" ? "♀ 女" : "♂ 男";
+    const favList = n.favorites.split("、");
+    const likeList = n.likes.split("、");
+    return `
+      <div class="card">
+        <div>
+          <div class="card-header">
+            <div class="card-title">${n.name}</div>
+            <span class="badge ${gClass}">${gSymbol}｜${n.system}</span>
+          </div>
+          <div class="meta-line">🎂 生日：<strong>${n.birthday}</strong></div>
+          <div class="meta-line">📝 ${n.note}</div>
+          <div class="gift-section">
+            <span class="gift-label gift-fav">🌟 最愛滿分禮物（大幅加好感）：</span>
+            ${favList.map(f => `<span class="pill-item pill-fav">${f}</span>`).join("")}
+          </div>
+          <div class="gift-section">
+            <span class="gift-label gift-like">👍 次選喜歡標籤／物品：</span>
+            ${likeList.map(l => `<span class="pill-item">${l}</span>`).join("")}
+          </div>
+        </div>
+        <div class="gift-hate">
+          🚫 討厭／避雷：${n.hates}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function resetRecipeFilters() {
+  document.getElementById("recipe-search").value = "";
+  document.getElementById("tool-filter").value = "ALL";
+  document.getElementById("tier-filter").value = "ALL";
+  document.getElementById("match-all-ing").checked = false;
+  selectedIngredients.clear();
+  document.querySelectorAll("#ingredient-chips .chip").forEach(c => c.classList.remove("selected"));
+  renderRecipes();
+}
+
+function resetFurnFilters() {
+  document.getElementById("furn-search").value = "";
+  document.getElementById("series-filter").value = "ALL";
+  selectedFurnMaterials.clear();
+  document.querySelectorAll("#furn-material-chips .chip").forEach(c => c.classList.remove("selected"));
+  renderFurniture();
+}
+
+function resetNpcFilters() {
+  document.getElementById("npc-search").value = "";
+  document.getElementById("gender-filter").value = "ALL";
+  document.getElementById("star-filter").value = "ALL";
+  selectedGiftTag = "";
+  document.querySelectorAll("#gift-tag-chips .chip").forEach(c => c.classList.remove("selected"));
+  renderNpcs();
+}
+
+init();
+</script>
+</body>
+</html>
